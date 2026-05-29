@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI沙雕人格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background-color: #fff5f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .page {
+            display: none;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 15px #ffd6e0;
+        }
+        .active {
+            display: block;
+        }
+        h1 {
+            color: #ff7aa2;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .desc {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            background: #ff7aa2;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 14px;
+            font-size: 16px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover {
+            background: #ff5f8c;
+        }
+        .question {
+            font-size: 17px;
+            color: #333;
+            margin: 20px 0;
+            line-height: 1.7;
+        }
+        .option {
+            background: #fef0f5;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .option:hover {
+            border-color: #ff7aa2;
+        }
+        .option.selected {
+            background: #ff7aa2;
+            color: white;
+        }
+        .progress {
+            text-align: right;
+            color: #999;
+            margin-bottom: 10px;
+        }
+        .result-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .result-title {
+            font-size: 22px;
+            color: #ff5f8c;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .result-text {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div class="page active" id="page1">
+            <h1>✨ SBTI沙雕人格测试 ✨</h1>
+            <p class="desc">一共15道趣味选择题<br>凭第一直觉作答，看看你是什么搞笑人格！</p>
+            <button class="btn" onclick="startTest()">开始测试</button>
+        </div>
+
+        <!-- 答题页 -->
+        <div class="page" id="page2">
+            <div class="progress" id="progress">1/15</div>
+            <div class="question" id="questionText"></div>
+            <div id="optionsBox"></div>
+            <button class="btn" onclick="nextQuestion()" style="margin-top:20px;">下一题</button>
+        </div>
+
+        <!-- 结果页 -->
+        <div class="page" id="page3">
+            <div class="result-box">
+                <h1>你的测试结果</h1>
+                <div class="result-title" id="resTitle"></div>
+                <div class="result-text" id="resText"></div>
+                <button class="btn" onclick="restartTest()">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据 15题 四选一
+        const questions = [
+            {q:"1. 周末放假你的常态是？",o:["A. 一觉睡到天黑，饿了再起床","B. 出门乱逛，走到哪玩到哪","C. 窝床上刷手机一动不动","D. 行程排满，忙个不停"]},
+            {q:"2. 朋友约你出门玩，你会？",o:["A. 勉强赴约，心里只想回家","B. 开心到飞起，立马出发","C. 找借口拒绝，只想独处","D. 先规划好再决定去不去"]},
+            {q:"3. 遇到烦心事你通常？",o:["A. 摆烂：就这样吧无所谓","B. 疯狂吐槽，见人就说","C. 独自憋着，假装没事","D. 立刻想办法解决问题"]},
+            {q:"4. 手机只剩10%电量？",o:["A. 没电就歇着，完全佛系","B. 慌了，到处找充电器","C. 静静等它自动关机","D. 马上关后台省电"]},
+            {q:"5. 点餐纠结时你会？",o:["A. 随便都行，不挑","B. 跟着别人点爆款","C. 翻来覆去纠结半天","D. 永远只吃固定几款"]},
+            {q:"6. 被当众开玩笑调侃？",o:["A. 跟着一起傻笑","B. 当场互怼玩回去","C. 尴尬笑然后转移话题","D. 面无表情懒得理"]},
+            {q:"7. 立下减肥/学习flag？",o:["A. 当天直接放弃","B. 坚持两三天就摆烂","C. 断断续续想起来就做","D. 严格执行说到做到"]},
+            {q:"8. 路上看到有趣的路人？",o:["A. 看一眼转头就忘","B. 停下来围观拍照","C. 偷偷观察内心脑补","D. 目不斜视直接走过"]},
+            {q:"9. 朋友找你帮超出能力的忙？",o:["A. 硬着头皮答应","B. 直接拒绝不找麻烦","C. 含糊不清不表态","D. 帮他想别的办法"]},
+            {q:"10. 熬夜通宵第二天状态？",o:["A. 困到灵魂出窍","B. 时而亢奋时而犯困","C. 表面正常脑子发懵","D. 硬撑着正常干活"]},
+            {q:"11. 临时任务打乱计划？",o:["A. 摆烂，计划全作废","B. 吐槽一番然后干活","C. 慢慢调整接受","D. 快速重新规划"]},
+            {q:"12. 网购挑选商品？",o:["A. 看着顺眼直接下单","B. 翻评价对比半天","C. 收藏一堆啥也不买","D. 认准品牌快速付款"]},
+            {q:"13. 集体活动里你是？",o:["A. 划水当小透明","B. 活跃全场气氛","C. 安静待角落偶尔搭话","D. 主动牵头安排事务"]},
+            {q:"14. 意外收到小惊喜？",o:["A. 当场开心享用","B. 第一时间分享大家","C. 小心翼翼收起来","D. 先确认来源再收下"]},
+            {q:"15. 别人对你提意见？",o:["A. 左耳进右耳出","B. 不服气当场辩解","C. 心里胡思乱想内耗","D. 理性思考有用就改"]}
+        ];
+
+        // 四种人格结果
+        const resultData = {
+            A:{title:"😴 摆烂乐天派",text:"人生主打一个随遇而安，躺平是日常，烦恼不往心里去。天塌下来先睡一觉，心态无敌，快乐至上，妥妥的佛系快乐选手！"},
+            B:{title:"🥳 热闹显眼包",text:"天生气氛担当，爱凑热闹爱唠嗑，情绪全写在脸上。走到哪里欢乐带到哪里，朋友圈最活跃的存在，搞笑达人非你莫属！"},
+            C:{title:"🤫 沉默内耗党",text:"外表安安静静，内心戏堪比连续剧。习惯独自消化情绪，容易胡思乱想，看似温和佛系，其实总在悄悄纠结小事。"},
+            D:{title:"📝 务实行动派",text:"做事条理清晰，目标感拉满，遇事冷静不慌乱。不爱空想不爱凑热闹，脚踏实地解决一切问题，身边人眼里最靠谱的伙伴！"}
+        };
+
+        let currentQ = 0;
+        let score = {A:0,B:0,C:0,D:0};
+
+        // 切换页面
+        function switchPage(id){
+            document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+        }
+
+        // 开始测试
+        function startTest(){
+            currentQ = 0;
+            score = {A:0,B:0,C:0,D:0};
+            loadQuestion();
+            switchPage("page2");
+        }
+
+        // 加载题目
+        function loadQuestion(){
+            const q = questions[currentQ];
+            document.getElementById("progress").innerText = `${currentQ+1}/15`;
+            document.getElementById("questionText").innerText = q.q;
+            const box = document.getElementById("optionsBox");
+            box.innerHTML = "";
+            q.o.forEach((item,idx)=>{
+                const div = document.createElement("div");
+                div.className = "option";
+                div.innerText = item;
+                div.onclick = function(){
+                    document.querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));
+                    this.classList.add("selected");
+                }
+                box.appendChild(div);
+            });
+        }
+
+        // 下一题
+        function nextQuestion(){
+            const selected = document.querySelector(".option.selected");
+            if(!selected){
+                alert("请先选择一个答案哦！");
+                return;
+            }
+            // 统计分数
+            const txt = selected.innerText.charAt(0);
+            score[txt]++;
+
+            currentQ++;
+            if(currentQ >= questions.length){
+                // 出结果
+                let maxKey = "A";
+                let maxNum = 0;
+                for(let k in score){
+                    if(score[k]>maxNum){
+                        maxNum = score[k];
+                        maxKey = k;
+                    }
+                }
+                const res = resultData[maxKey];
+                document.getElementById("resTitle").innerText = res.title;
+                document.getElementById("resText").innerText = res.text;
+                switchPage("page3");
+            }else{
+                loadQuestion();
+            }
+        }
+
+        // 重新测试
+        function restartTest(){
+            switchPage("page1");
+        }
+    </script>
+</body>
+</html>
